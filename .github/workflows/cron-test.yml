@@ -24,3 +24,13 @@ jobs:
           git add runs.log
           git commit -m "heartbeat $(date -u +%Y-%m-%dT%H:%M:%SZ)" || echo "nothing to commit"
           git push
+      - name: Ping n8n keep-alive
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 90 https://andrew-n8n-lab.onrender.com/healthz || true)
+            echo "ping attempt $i -> $code"
+            if [ "$code" = "200" ]; then exit 0; fi
+            sleep 15
+          done
+          echo "n8n ping failed after 3 attempts"
+          exit 1
